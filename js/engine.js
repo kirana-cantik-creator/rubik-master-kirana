@@ -105,7 +105,7 @@ function nameOf(m,N){if(m.a==='m')return POLYNAMES[N][m.i]+(m.d<0?'':"'");var M=
 function invert(m){return {a:m.a,i:m.i,d:-m.d};}
 function selfTest(){
   var R=[];function t(n,ok){R.push({name:n,ok:!!ok});}
-  [2,3,4,5].forEach(function(N){
+  [2,3,4,5,6,7].forEach(function(N){
     var e=create(N),cnt=e.cubies.length,st=e.cubies.reduce(function(a,c){return a+c.stickers.length;},0);
     t(N+'×'+N+': '+cnt+' kubus, '+st+' stiker, awal tersusun',st===6*N*N&&cnt===N*N*N-(N-2)*(N-2)*(N-2)&&e.isSolved());
     var ch=true,x4=true,inv=true;

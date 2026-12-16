@@ -25,3 +25,5 @@ Lalu Build > Build APK di Android Studio.
 
 ## Publikasi ke GitHub
 Lihat PANDUAN_GITHUB.md (Pages untuk web, GitHub Actions untuk APK).
+
+Peringkat online: lihat PANDUAN_FIREBASE.md. Bagikan link via WhatsApp tersedia di menu utama, Tentang, dan kartu kemenangan.

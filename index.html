@@ -14,6 +14,7 @@
 <canvas id="c"></canvas>
 
 <section class="screen on" id="menu">
+  <button class="wa-fab" id="menuShare" aria-label="Bagikan ke WhatsApp">📲</button>
   <div class="logo"><img id="logoImg" alt="RUBIK MASTER KIRANA" src="icons/logo.webp"></div>
   <div class="spacer"></div>
   <div class="grid">
@@ -78,6 +79,7 @@
     <div class="row"><span>Putar otomatis di menu</span><button class="sw" id="swAuto" aria-label="Putar otomatis"></button></div>
     <div class="row"><span>Grafis hemat baterai</span><button class="sw" id="swEco" aria-label="Grafis hemat"></button></div>
     <div class="row"><span>Getaran saat memutar</span><button class="sw" id="swVib" aria-label="Getaran"></button></div>
+    <div class="row"><span>Musik latar</span><button class="sw" id="swMus" aria-label="Musik"></button></div>
     <div class="row" style="display:block"><div style="margin-bottom:8px">Tema warna</div><div id="themeBox"></div></div>
     <div class="row" style="border:0"><span>Hapus semua data lokal</span><button class="btn" id="wipe" style="min-height:44px;padding:0 14px">Hapus</button></div>
   </div>
@@ -85,6 +87,7 @@
 
 <section class="screen" id="account"><div class="top"><button class="back" data-go="menu">←</button><h2>Akun</h2></div><div class="panel" id="accBox" style="max-height:78vh"></div></section>
 <section class="screen" id="challenge"><div class="top"><button class="back" data-go="menu">←</button><h2>Tantangan</h2></div><div class="panel" id="dyBox"></div><div class="panel" id="chBox"></div></section>
+<section class="screen" id="board"><div class="top"><button class="back" data-go="records">←</button><h2>Peringkat Online</h2></div><div class="panel" id="bdBox" style="max-height:82vh"></div></section>
 <section class="screen" id="about">
   <div class="top"><button class="back" data-go="menu">←</button><h2>Tentang Aplikasi</h2></div>
   <div class="panel">
@@ -93,14 +96,16 @@
     <h3>Pembuat</h3><p><b>KIRANA CANTIK</b></p>
     <h3>Kritik & Saran</h3><p>Kirim kritik dan saran ke WhatsApp <b>+62 895-3202-08440</b>.</p>
     <a class="wa" href="https://wa.me/62895320208440?text=Halo%20Kirana%2C%20saya%20ingin%20memberi%20kritik%20dan%20saran%20untuk%20RUBIK%20MASTER%20KIRANA" target="_blank" rel="noopener">💬 Kirim via WhatsApp</a>
-    <p style="opacity:.75;font-size:13px;margin-top:12px">Versi 1.4 · Pyraminx, Skewb, Megaminx</p>
+    <button class="wa" id="aShare" style="width:100%;border:0">📲 Bagikan game ke WhatsApp</button>
+    <p style="opacity:.75;font-size:13px;margin-top:12px">Versi 1.5 · 7×7, peringkat online, musik</p>
   </div>
 </section>
 
 <div id="toast"></div>
-<div class="overlay" id="win"><div class="card"><div style="font-size:34px">⭐🏆⭐</div><h1 id="wTitle">SELAMAT!</h1><div class="big" id="wLv"></div><div class="big">⏱ <span id="wTime"></span> · <span id="wMoves"></span> gerakan</div><div class="rec" id="wRec"></div><div class="grid" style="margin-top:12px"><button class="btn main" id="wAgain">MAIN LAGI</button><button class="btn" id="wMenu" style="grid-column:1/3">MENU</button></div></div></div>
+<div class="overlay" id="win"><div class="card"><div style="font-size:34px">⭐🏆⭐</div><h1 id="wTitle">SELAMAT!</h1><div class="big" id="wLv"></div><div class="big">⏱ <span id="wTime"></span> · <span id="wMoves"></span> gerakan</div><div class="rec" id="wRec"></div><div class="grid" style="margin-top:12px"><button class="btn main" id="wAgain">MAIN LAGI</button><button class="btn" id="wShare" style="grid-column:1/3;background:#25d366;color:#073b1a;border:0">📲 BAGIKAN KE WA</button><button class="btn" id="wMenu" style="grid-column:1/3">MENU</button></div></div></div>
 <script src="lib/three.min.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
 </body>
