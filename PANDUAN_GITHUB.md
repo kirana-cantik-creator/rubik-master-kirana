@@ -45,3 +45,11 @@ Di repo: **Releases > Create a new release** > Tag `v1.0.0` > **Publish release*
 - Build APK merah: buka langkah yang gagal di log. Langkah ikon boleh gagal, ikon bawaan akan dipakai.
 - Folder `.github` tidak ikut terunggah: unggah ulang lewat drag-and-drop folder `.github`, atau pakai cara terminal.
 - Nomor WhatsApp di README/aplikasi akan terlihat publik di repo Public. Hapus dari README kalau tidak ingin.
+
+## F. Sinkron otomatis (satu unggahan memperbarui semuanya)
+Setelah `unzip.yml` dan `build-apk.yml` versi terbaru dipasang di repo (tempel isinya lewat ikon pensil di GitHub):
+1. Hapus `rubik-master-kirana.zip` lama di repo kalau masih ada, lalu unggah ZIP baru ke halaman utama repo (Add file > Upload files).
+2. GitHub otomatis: mengekstrak ZIP > memperbarui file proyek > web GitHub Pages ikut diperbarui > membuat APK baru.
+3. APK terbaru selalu ada di tab **Releases** (rilis bernama `terbaru`). Tautan tetap:
+   `https://github.com/USERNAME/rubik-master-kirana/releases/download/terbaru/RubikMasterKirana.apk`
+Catatan: file di folder `.github/workflows` tidak ikut diperbarui oleh ekstraksi (batasan GitHub), jadi kalau saya memberi versi baru kedua file itu, tempel manual satu kali.
