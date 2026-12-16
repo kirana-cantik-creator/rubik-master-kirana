@@ -3,10 +3,14 @@ on:
   workflow_dispatch:
   push:
     tags: ['v*']
+  workflow_run:
+    workflows: ["Ekstrak ZIP"]
+    types: [completed]
 permissions:
   contents: write
 jobs:
   apk:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +24,9 @@ jobs:
       - run: npm install
       - run: npm run build:web
       - run: npx cap add android
+      - name: Izin getar
+        run: |
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.VIBRATE" />#' android/app/src/main/AndroidManifest.xml
       - name: Buat ikon dari logo
         continue-on-error: true
         run: npx --yes @capacitor/assets generate --android --iconBackgroundColor "#0b1033" --iconBackgroundColorDark "#0b1033"
@@ -34,8 +41,13 @@ jobs:
         with:
           name: rubik-master-kirana-apk
           path: RubikMasterKirana.apk
-      - name: Lampirkan ke Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+      - name: Rilis APK terbaru
+        uses: ncipollo/release-action@v1
         with:
-          files: RubikMasterKirana.apk
+          tag: terbaru
+          name: RUBIK MASTER KIRANA (APK terbaru)
+          body: APK debug terbaru, dibuat otomatis dari repo.
+          artifacts: RubikMasterKirana.apk
+          allowUpdates: true
+          replacesArtifacts: true
+          makeLatest: true
