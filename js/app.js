@@ -332,6 +332,15 @@ async function renderBoard(){var b=$('bdBox');BD.size=BD.size||(S.size||3);BD.lv
   try{var r=await fetch(dbUrl()+'/lb/'+BD.size+'_'+BD.lv+'.json?orderBy=%22time%22&limitToFirst=10'),d=await r.json(),rows=Object.keys(d||{}).map(function(k){return d[k];}).filter(function(x){return x&&typeof x.time==='number';}).sort(function(a,c){return a.time-c.time||a.moves-c.moves;});
     $('bdList').innerHTML=rows.length?rows.map(function(x,i){return '<div class="row"><span>'+(i+1)+'. <b>'+esc(x.name)+'</b></span><b>'+fmt(x.time)+' · '+(x.moves|0)+'</b></div>';}).join(''):'<p style="opacity:.7">Belum ada skor. Jadilah yang pertama!</p>';}
   catch(e){var bl=$('bdList');if(bl)bl.textContent='Gagal memuat. Cek internet atau aturan database.';}}
+// ---- unduh APK / pasang aplikasi (hanya di versi web) ----
+var APK_URL='https://github.com/kirana-cantik-creator/rubik-master-kirana/releases/download/terbaru/RubikMasterKirana.apk',pwaEv=null;
+function inApp(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||(window.matchMedia&&(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches));}catch(e){return false;}}
+function getApk(){toast('⬇ Mengunduh APK. Setelah selesai, buka file-nya dan izinkan “Instal dari sumber tidak dikenal”.');var w=null;try{w=window.open(APK_URL,'_blank');}catch(e){}if(!w)location.href=APK_URL;}
+$('menuApk').onclick=$('aApk').onclick=getApk;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();pwaEv=e;$('aPwa').style.display='flex';});
+window.addEventListener('appinstalled',function(){$('aPwa').style.display='none';});
+$('aPwa').onclick=function(){if(pwaEv){pwaEv.prompt();pwaEv=null;$('aPwa').style.display='none';}};
+if(inApp()){$('menuApk').style.display='none';$('installBox').style.display='none';}
 var armed=false,celebrate=false,AC=null;
 function beep(f,d,v){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=v||.06;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
 function win(){armed=false;tStop();locked=true;var tm=Math.round(tNow());if(CH){chWin(tm);return;}if(DY){dyWin(tm);return;}if(SC){scWin(tm);return;}var lv=S.level,kk=bk(lv),b=S.best[kk],rec=hintsUsed===0&&(!b||tm<b.time||(tm===b.time&&moves<b.moves));
