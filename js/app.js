@@ -10,7 +10,7 @@ var LEVELS={pemula:{n:'Pemula',d:'Acakan ringan, panduan notasi',scramble:8},men
 var cur='menu',CH=null,DY=null,SC=null;
 function go(id){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id===id);});
-  cur=id;if(id!=='game')setImm(false);if(id==='menu'){var was=CH||DY||SC;CH=null;DY=null;SC=null;if(was&&!run&&!busy)resetState();}if(id==='practice'&&!run&&!busy){resetState();renderPractice();}if(id==='game'&&(eng.N!==curSize()||!armed)&&!run&&!busy)resetState();if(id==='account')renderAcc();if(id==='challenge'){renderCh();renderDy();}if(id==='board')renderBoard();if(id==='records')renderRec(); if(id==='level')renderLv(); if(id==='settings')renderSet();
+  cur=id;if(id!=='game')setImm(false);if(id==='menu'){var was=CH||DY||SC;CH=null;DY=null;SC=null;if(was&&!run&&!busy)resetState();}if(id==='practice'&&!run&&!busy){resetState();renderPractice();}if(id==='game'&&(eng.N!==curSize()||!armed)&&!run&&!busy)resetState();if(id==='account')renderAcc();if(id==='challenge'){renderCh();renderDy();}if(id==='board')renderBoard();if(id==='notes')renderNotes();if(id==='notes'){NT.edit=null;NT.delArm=false;renderNotes();}if(id==='records')renderRec(); if(id==='level')renderLv(); if(id==='settings')renderSet();
   document.getElementById('lvBadge').textContent=LEVELS[S.level].n;
 }
 document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)go(b.dataset.go);});
@@ -250,8 +250,9 @@ function renderTheme(){var b=$('themeBox'),t=S.theme||'klasik',h='<div class="gr
   b.querySelectorAll('[data-th]').forEach(function(x){x.onclick=function(){S.theme=x.dataset.th;if(S.theme==='kustom'&&!S.custom)S.custom={};save();applyTheme();renderTheme();};});
   b.querySelectorAll('[data-cf]').forEach(function(x){x.oninput=function(){S.custom=S.custom||{};S.custom[x.dataset.cf]=parseInt(x.value.slice(1),16);applyTheme();};x.onchange=function(){save();renderTheme();};});}
 // ---- pencapaian ----
-var ACH=[{id:'first',n:'Langkah pertama',d:'Selesaikan satu permainan',t:function(c){return c.mode!=='duel';}},
- {id:'ten',n:'Pemain setia',d:'Selesaikan 10 permainan',t:function(c){return S.plays>=10;}},
+var ACH=[{id:'note',n:'Penulis cilik',d:'Tulis satu Catatan Kirana',t:function(c){return c.mode==='note';}},
+ {id:'first',n:'Langkah pertama',d:'Selesaikan satu permainan',t:function(c){return c.mode==='normal'||c.mode==='daily'||c.mode==='code';}},
+ {id:'ten',n:'Pemain setia',d:'Selesaikan 10 permainan',t:function(c){return (c.mode==='normal'||c.mode==='daily'||c.mode==='code')&&S.plays>=10;}},
  {id:'s2',n:'Penakluk 2×2',d:'Selesaikan Rubik 2×2',t:function(c){return c.mode==='normal'&&c.size===2;}},
  {id:'s4',n:'Penakluk 4×4',d:'Selesaikan Rubik 4×4',t:function(c){return c.mode==='normal'&&c.size===4;}},
  {id:'s5',n:'Legenda 5×5',d:'Selesaikan Rubik 5×5',t:function(c){return c.mode==='normal'&&c.size===5;}},
@@ -268,7 +269,7 @@ var ACH=[{id:'first',n:'Langkah pertama',d:'Selesaikan satu permainan',t:functio
  {id:'code',n:'Pemburu kode',d:'Selesaikan acakan dari kode',t:function(c){return c.mode==='code';}},
  {id:'duel',n:'Sportif',d:'Selesaikan satu duel dua pemain',t:function(c){return c.mode==='duel';}}];
 var toastT=0;
-function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');vib([40,30,80]);[880,1175,1568].forEach(function(f,i){setTimeout(function(){beep(f,.18,.06);},i*110);});clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},4000);}
+function toast(m,q){var t=$('toast');t.textContent=m;t.classList.add('on');if(!q){vib([40,30,80]);[880,1175,1568].forEach(function(f,i){setTimeout(function(){beep(f,.18,.06);},i*110);});}clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},4000);}
 function checkAch(c){S.ach=S.ach||{};var nw=[];ACH.forEach(function(a){if(!S.ach[a.id]&&a.t(c)){S.ach[a.id]=Date.now();nw.push(a.n);}});
   if(nw.length){save();setTimeout(function(){toast('🏆 Pencapaian: '+nw.join(', '));},900);}}
 function achHtml(){var A=S.ach||{},n=ACH.filter(function(a){return A[a.id];}).length,h='<h3>Pencapaian ('+n+'/'+ACH.length+')</h3>';
@@ -341,6 +342,62 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();pwa
 window.addEventListener('appinstalled',function(){$('aPwa').style.display='none';});
 $('aPwa').onclick=function(){if(pwaEv){pwaEv.prompt();pwaEv=null;$('aPwa').style.display='none';}};
 if(inApp()){$('menuApk').style.display='none';$('installBox').style.display='none';}
+// ---- Catatan Kirana ----
+var NT={edit:null,delArm:false},TIPS=[`Mulai dari silang putih di sisi atas (U), lalu pasang sudut-sudutnya satu per satu.`,
+ `Pelajari notasi: huruf saja = searah jarum jam, tanda ' = berlawanan arah jarum jam.`,
+ `Tombol 💡 membantu saat buntu, tetapi skor yang memakainya tidak masuk peringkat.`,
+ `Satu jari memutar pandangan. Dua jari: satu mengunci, satu menggeser stiker.`,
+ `4×4 dan 5×5: susun dulu bagian pusat dan sisinya (cara reduksi), lalu perlakukan seperti 3×3.`,
+ `Pyraminx: cocokkan dulu ujung (tip) dengan pusatnya, baru susun satu sisi.`,
+ `Latih Sune dan T-perm di Latihan > Algoritma sampai hafal.`,
+ `Main Tantangan Harian tiap hari supaya rangkaian hari beruntunmu terus bertambah.`];
+function ntFmt(d){try{return new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});}catch(e){return '';}}
+function renderNotes(){var b=$('ntBox');S.notes=S.notes||[];
+  if(NT.edit!==null){var n=NT.edit==='new'?{t:'',b:''}:(S.notes.filter(function(x){return x.id===NT.edit;})[0]||{t:'',b:''});
+    b.innerHTML='<input class="in" id="ntT" placeholder="Judul catatan" maxlength="60"><textarea class="in" id="ntB" placeholder="Tulis catatanmu: algoritma, rekor, strategi…" maxlength="5000"></textarea><div class="grid"><button class="btn main" id="ntSave">💾 SIMPAN</button><button class="btn" id="ntShare">📲 BAGIKAN</button>'+(NT.edit==='new'?'':'<button class="btn" id="ntDel">🗑 HAPUS</button>')+'<button class="btn" id="ntBack" style="grid-column:1/3">← KEMBALI</button></div><p id="ntMsg" style="min-height:20px;margin:8px 0 0;color:#8be09c"></p>';
+    $('ntT').value=n.t;$('ntB').value=n.b;
+    $('ntSave').onclick=function(){var t=$('ntT').value.trim(),bd=$('ntB').value;if(!t&&!bd.trim()){$('ntMsg').textContent='Tulis sesuatu dulu.';return;}
+      if(NT.edit==='new'){if(S.notes.length>=100){$('ntMsg').textContent='Maksimal 100 catatan.';return;}var id=Date.now();S.notes.push({id:id,t:t||'Tanpa judul',b:bd,d:id});NT.edit=id;save();checkAch({mode:'note'});}
+      else{var x=S.notes.filter(function(q){return q.id===NT.edit;})[0];if(x){x.t=t||'Tanpa judul';x.b=bd;x.d=Date.now();}save();}
+      renderNotes();$('ntMsg').textContent='Tersimpan ✓';};
+    $('ntShare').onclick=function(){waShare('📝 '+($('ntT').value||'Catatan')+'\n'+$('ntB').value+'\n— dari RUBIK MASTER KIRANA: '+SHARE_URL);};
+    var dl=$('ntDel');if(dl)dl.onclick=function(){if(!NT.delArm){NT.delArm=true;this.textContent='YAKIN HAPUS?';return;}S.notes=S.notes.filter(function(q){return q.id!==NT.edit;});save();NT.edit=null;NT.delArm=false;renderNotes();};
+    $('ntBack').onclick=function(){NT.edit=null;NT.delArm=false;renderNotes();};return;}
+  var h='<button class="btn main" id="ntNew" style="width:100%;margin-bottom:10px">＋ CATATAN BARU</button><details><summary style="font-size:14px;opacity:1;font-weight:700">💡 Tips Kirana ('+TIPS.length+')</summary>'+TIPS.map(function(t,i){return '<p style="margin:8px 0">'+(i+1)+'. '+esc(t)+'</p>';}).join('')+'</details><h3>Catatan saya ('+S.notes.length+')</h3>',
+      L=S.notes.slice().sort(function(a,c){return c.d-a.d;});
+  h+=L.length?L.map(function(n){return '<button class="lv" data-n="'+n.id+'"><b>'+esc(n.t)+'</b><small>'+ntFmt(n.d)+' · '+esc((n.b||'').replace(/\s+/g,' ').slice(0,60))+'</small></button>';}).join(''):'<p style="opacity:.7">Belum ada catatan. Tekan “＋ CATATAN BARU”.</p>';
+  b.innerHTML=h;$('ntNew').onclick=function(){NT.edit='new';renderNotes();};
+  b.querySelectorAll('[data-n]').forEach(function(x){x.onclick=function(){NT.edit=+x.dataset.n;renderNotes();};});}
+// ---- Catatan Kirana ----
+var NTQ='',lastNoteKey='';
+function notes(){S.notes=S.notes||[];return S.notes;}
+function ntDate(t){var d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();}
+function ntId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function renderNotes(){var b=$('ntBox'),q=NTQ.toLowerCase(),L=notes().slice().sort(function(a,c){return c.d-a.d;});
+  if(q)L=L.filter(function(n){return (n.t+' '+n.x+' '+(n.tag||'')).toLowerCase().indexOf(q)>=0;});
+  b.innerHTML='<button class="btn main" id="ntNew" style="width:100%;margin-bottom:8px">＋ CATATAN BARU</button><input class="in" id="ntQ" placeholder="Cari catatan… (tekan Enter)" value="'+esc(NTQ)+'">'
+   +(L.length?L.map(function(n){return '<button class="lv" data-n="'+esc(n.id)+'"><b>'+esc(n.t||'Tanpa judul')+'</b><small>'+esc((n.x||'').slice(0,80))+'</small><small style="color:var(--yel)">'+ntDate(n.d)+(n.tag?' · '+esc(n.tag):'')+'</small></button>';}).join(''):'<p style="opacity:.7">'+(NTQ?'Tidak ada yang cocok.':'Belum ada catatan. Tulis tips, algoritma favorit, atau target Anda.')+'</p>');
+  $('ntNew').onclick=function(){editNote(null);};
+  var qi=$('ntQ');qi.onchange=function(){NTQ=qi.value.trim();renderNotes();};
+  b.querySelectorAll('[data-n]').forEach(function(x){x.onclick=function(){editNote(x.dataset.n);};});}
+function editNote(id){var n=id?notes().filter(function(x){return x.id===id;})[0]:null,b=$('ntBox');
+  n=n||{t:'',x:'',tag:szs(S.size||3)+' · '+LEVELS[S.level].n};
+  b.innerHTML='<input class="in" id="nT" maxlength="60" placeholder="Judul" value="'+esc(n.t)+'"><textarea class="in ta" id="nX" maxlength="2000" placeholder="Tulis catatan…">'+esc(n.x)+'</textarea><input class="in" id="nG" maxlength="30" placeholder="Label (opsional)" value="'+esc(n.tag||'')+'">'
+   +'<select class="in" id="nA"><option value="">Sisipkan algoritma…</option>'+ALG.map(function(g){return g.a.map(function(a){return '<option value="'+esc(a.s)+'">'+esc(a.n+': '+a.s)+'</option>';}).join('');}).join('')+'</select>'
+   +'<div class="grid"><button class="btn main" id="nS">SIMPAN</button><button class="btn" id="nB">KEMBALI</button><button class="btn" id="nW">📲 BAGIKAN</button>'+(id?'<button class="btn" id="nD" style="color:#ff9b9b">HAPUS</button>':'')+'</div>';
+  $('nA').onchange=function(){if(this.value){var t=$('nX');t.value+=(t.value&&!/\s$/.test(t.value)?'\n':'')+this.value;this.value='';}};
+  $('nS').onclick=function(){var t=$('nT').value.trim(),x=$('nX').value.trim(),L=notes();if(!t&&!x){toast('Catatan masih kosong',1);return;}
+    if(id){var o=L.filter(function(q){return q.id===id;})[0];if(o){o.t=t;o.x=x;o.tag=$('nG').value.trim();o.d=Date.now();}}
+    else{if(L.length>=100){toast('Maksimal 100 catatan',1);return;}L.push({id:ntId(),t:t,x:x,tag:$('nG').value.trim(),d:Date.now()});}
+    save();toast('📝 Catatan tersimpan',1);renderNotes();};
+  $('nB').onclick=renderNotes;
+  $('nW').onclick=function(){waShare('📝 '+($('nT').value||'Catatan')+'\n'+$('nX').value+'\n— Catatan Kirana, RUBIK MASTER KIRANA: '+SHARE_URL);};
+  if($('nD'))$('nD').onclick=function(){if(this.dataset.s!=='1'){this.dataset.s='1';this.textContent='TEKAN LAGI';return;}
+    S.notes=notes().filter(function(q){return q.id!==id;});save();toast('Catatan dihapus',1);renderNotes();};}
+$('wNote').onclick=function(){var k=$('wLv').textContent+$('wTime').textContent+$('wMoves').textContent;if(k===lastNoteKey){toast('Sudah tersimpan di Catatan Kirana',1);return;}
+  lastNoteKey=k;var L=notes();if(L.length>=100)L.pop();
+  L.push({id:ntId(),t:'Hasil '+$('wLv').textContent,x:$('wTitle').textContent+' · '+$('wLv').textContent+'\n⏱ '+$('wTime').textContent+' · '+$('wMoves').textContent+' gerakan\nTanggal: '+ntDate(Date.now()),tag:'Hasil',d:Date.now()});
+  save();toast('📝 Tersimpan di Catatan Kirana',1);};
 var armed=false,celebrate=false,AC=null;
 function beep(f,d,v){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=v||.06;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
 function win(){armed=false;tStop();locked=true;var tm=Math.round(tNow());if(CH){chWin(tm);return;}if(DY){dyWin(tm);return;}if(SC){scWin(tm);return;}var lv=S.level,kk=bk(lv),b=S.best[kk],rec=hintsUsed===0&&(!b||tm<b.time||(tm===b.time&&moves<b.moves));
