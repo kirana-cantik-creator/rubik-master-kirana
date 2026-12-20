@@ -27,3 +27,6 @@ Lalu Build > Build APK di Android Studio.
 Lihat PANDUAN_GITHUB.md (Pages untuk web, GitHub Actions untuk APK).
 
 Peringkat online: lihat PANDUAN_FIREBASE.md. Bagikan link via WhatsApp tersedia di menu utama, Tentang, dan kartu kemenangan.
+
+## Hak cipta
+(c) 2026 KIRANA CANTIK. Seluruh hak dilindungi, lihat berkas LICENSE. Pustaka pihak ketiga: THIRD_PARTY_NOTICES.md.
